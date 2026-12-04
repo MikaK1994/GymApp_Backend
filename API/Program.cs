@@ -13,6 +13,9 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+// AutoMapper 15:stä lähtien ensimmäinen parametri on konfiguraatiofunktio.
+// Tyhjä cfg => { } riittää, koska profiilit haetaan typeof(Program)-assemblysta.
+builder.Services.AddAutoMapper(cfg => { }, typeof(Program));
 builder.Services.AddDbContext<DataContext>(opt =>
 {
     opt.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
