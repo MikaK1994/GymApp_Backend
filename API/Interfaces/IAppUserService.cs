@@ -3,7 +3,7 @@ using API.Models;
 
 namespace API.Interfaces
 {
-    public interface ICategoryService
+    public interface IAppUserService
     {
         Task<IEnumerable<AppUser>> GetAll();
         Task<AppUser> GetById(int id);
