@@ -34,6 +34,12 @@ namespace API.Services
 
         public async Task<AppUser> Create(CreateAppUserReq requestData)
         {
+            var existingUser = await GetByUserName(requestData.Username);
+            if (existingUser != null)
+            {
+                throw new UserRegistrationException($"Username must be unique.");
+            }
+
             var appUser = new AppUser { Username = requestData.Username, Email = requestData.Email, 
             Role = "user", HashedPassword = "" };
 
@@ -53,7 +59,6 @@ namespace API.Services
 
             appUser.Username = requestData.Username;
             appUser.Email = requestData.Email;
-            appUser.Role = requestData.Role;
 
             // Huomaa: muokattaessa ei tarvita AddAsyncia.
             // EF Core seuraa hakemaansa oliota ja huomaa muutoksen itse.
@@ -68,6 +73,17 @@ namespace API.Services
 
             _repository.Users.Remove(appUser);
             await _repository.SaveChangesAsync();
+        }
+        public async Task<AppUser?> GetByUserName(string username)
+            {
+            // FirstOrDefaultAsync palauttaa null, jos hakuehdolla ei löydy yhtään riviä tietokannasta
+            // muuten sen rivin tiedot, joka niillä löytyy
+            // FirstAsync puolestaan heittää poikkeuksen, jos hakuehdolla ei löydy osumia tietokannasta
+            // EF Core luo tästä sql-kyselyn SELECT * FROM Users WHERE LOWER(UserName) = ? LIMIT 1;
+            // jossa kysymysmerkin paikalle tulee username-muuttujan arvo
+
+            var user = await _repository.Users.FirstOrDefaultAsync(u => u.Username.ToLower() == username.ToLower());
+            return user;
         }
     }
 }

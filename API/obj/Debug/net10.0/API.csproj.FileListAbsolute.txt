@@ -149,3 +149,8 @@ D:\Backend\GymApp_Backend\API\obj\Debug\net10.0\refint\API.dll
 D:\Backend\GymApp_Backend\API\obj\Debug\net10.0\API.pdb
 D:\Backend\GymApp_Backend\API\obj\Debug\net10.0\API.genruntimeconfig.cache
 D:\Backend\GymApp_Backend\API\obj\Debug\net10.0\ref\API.dll
+D:\Backend\GymApp_Backend\API\bin\Debug\net10.0\AutoMapper.dll
+D:\Backend\GymApp_Backend\API\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+D:\Backend\GymApp_Backend\API\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+D:\Backend\GymApp_Backend\API\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+D:\Backend\GymApp_Backend\API\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
