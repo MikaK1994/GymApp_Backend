@@ -10,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddScoped<IAppUserService, AppUserService>();
+builder.Services.AddScoped<IExerciseService, ExerciseService>();
 // PasswordHasher on tilaton, joten se voi olla singleton
 builder.Services.AddSingleton<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
 

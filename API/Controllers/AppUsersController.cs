@@ -10,8 +10,6 @@ namespace API.Controllers
     [ApiController]
     [Route("api/[controller]")]
 
-// lisää UsersController.cs:n alkuun: using AutoMapper;
-
 // Voimme injektoida IMapper-tyyppisenä _mapperin mihin tahansa controlleriin
     public class AppUsersController(IAppUserService _userService, IMapper _mapper) : ControllerBase
     {
