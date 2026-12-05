@@ -56,6 +56,22 @@ namespace API.Controllers
             }
         }
 
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> Delete(int id)
+        {
+            try
+            {
+                await _userService.Delete(id);
+
+                // 204 No Content: onnistui, eikä palautettavaa ole
+                return NoContent();
+            }
+            catch (NotFoundException e)
+            {
+                return NotFound(new { title = "user not found", detail = e.Message });
+            }
+        }
+
         [HttpGet("{id}")]
         public async Task<ActionResult<AppUserDto>> GetById(int id)
         {
