@@ -4,9 +4,9 @@ using AutoMapper;
 
 namespace API.Profiles
 {
-    public class UserProfile : Profile
+    public class AppUserProfile : Profile
     {
-        public UserProfile()
+        public AppUserProfile()
         {
             // tässä määritellään, mistä-> mihin mäppäys tehdään
             // eli pystymme nyt luomaan automapperin avulla automaattisesti
