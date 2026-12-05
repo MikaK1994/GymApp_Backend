@@ -10,5 +10,6 @@ namespace API.Interfaces
         Task<Exercise> Create(CreateExerciseReq requestData);
         Task<Exercise> Update(int id, CreateExerciseReq requestData);
         Task Delete(int id);
+        Task<Exercise?> GetByExerciseName(string exercisename);
     }
 }
