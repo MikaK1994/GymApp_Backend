@@ -70,7 +70,7 @@ namespace API.Services
             await _repository.SaveChangesAsync();
         }
         public async Task<Exercise?> GetByExerciseName(string exercisename)
-            {
+        {
             // FirstOrDefaultAsync palauttaa null, jos hakuehdolla ei löydy yhtään riviä tietokannasta
             // muuten sen rivin tiedot, joka niillä löytyy
             // FirstAsync puolestaan heittää poikkeuksen, jos hakuehdolla ei löydy osumia tietokannasta

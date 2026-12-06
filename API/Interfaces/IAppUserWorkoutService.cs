@@ -10,6 +10,6 @@ namespace API.Interfaces
         Task<AppUserWorkout> Create(CreateAppUserWorkoutReq requestData);
         Task<AppUserWorkout> Update(int id, CreateAppUserWorkoutReq requestData);
         Task Delete(int id);
-        Task<AppUserWorkout?> GetByWorkoutName(string workoutName);
+        Task<AppUserWorkout?> GetByWorkoutName(string workoutName, int appUserId);
     }
 }
