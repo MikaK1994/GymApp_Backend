@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace API.Dtos
 {
     // Tämä lähtee ulos rajapinnasta
-    public class AppUserWorkoutSetReq
+    public class CreateAppUserWorkoutSetReq
     {
         [Required(ErrorMessage = "Sets are required")]
         [Range(1, int.MaxValue, ErrorMessage = "Sets must be at least 1")]
