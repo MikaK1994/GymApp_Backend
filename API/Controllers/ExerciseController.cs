@@ -1,4 +1,3 @@
-// API/Controllers/ExerciseController.cs
 using API.CustomExceptions;
 using API.Dtos;
 using API.Interfaces;

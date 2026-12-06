@@ -1,4 +1,3 @@
-// API/Controllers/UsersController.cs
 using API.CustomExceptions;
 using API.Dtos;
 using API.Interfaces;
@@ -11,35 +10,35 @@ namespace API.Controllers
     [Route("api/[controller]")]
 
 // Voimme injektoida IMapper-tyyppisenä _mapperin mihin tahansa controlleriin
-    public class AppUsersController(IAppUserService _userService, IMapper _mapper) : ControllerBase
+    public class AppUserWorkoutController(IAppUserWorkoutService _workoutService, IMapper _mapper) : ControllerBase
     {
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<AppUserDto>>> GetAll()
+        public async Task<ActionResult<IEnumerable<AppUserWorkoutDto>>> GetAll()
         {
-            var users = await _userService.GetAll();
+            var workouts = await _workoutService.GetAll();
 
             return Ok(
-                // Sitten käytämme Mapia näin. users-muuttuja sisältää kokoelman AppUser-modelluokan instansseja
-                // se mäpätään AppUserDtohon
-                _mapper.Map<IEnumerable<AppUserDto>>(users)
+                // Sitten käytämme Mapia näin. workouts-muuttuja sisältää kokoelman AppUserWorkout-modelluokan instansseja
+                // se mäpätään AppUserWorkoutDtohon
+                _mapper.Map<IEnumerable<AppUserWorkoutDto>>(workouts)
             );
         }
 
         [HttpPost("create")]
-        public async Task<ActionResult<AppUserDto>> Create(CreateAppUserReq requestData)
+        public async Task<ActionResult<AppUserWorkoutDto>> Create(CreateAppUserWorkoutReq requestData)
         {
             try
             {
-                var user = await _userService.Create(requestData);
-                var userDto = _mapper.Map<AppUserDto>(user);
-                return Ok(userDto);
+                var workout = await _workoutService.Create(requestData);
+                var workoutDto = _mapper.Map<AppUserWorkoutDto>(workout);
+                return Ok(workoutDto);
             }
             // toistaiseksi missään ei vielä heitetä tätä omaa poikkeusta
             // otetaan se käyttöön hetken päästä, kun tarkistetaan käyttäjänimen yksilöllisyys
-            catch (UserRegistrationException e)
+            catch (WorkoutCreationException e)
             {
                 // 409 Conflict: pyyntö oli kelvollinen, mutta käyttäjänimi on jo varattu
-                return Conflict(new { title = "Error creating user", detail = e.Message });
+                return Conflict(new { title = "Error creating workout", detail = e.Message });
             }
 
             catch (Exception)
@@ -48,7 +47,7 @@ namespace API.Controllers
                 // paljastaa sisäisiä tietoja (esim. SQL-lauseita). Tästä lisää
                 // luvussa Keskitetty virheiden käsittely.
                 return Problem(
-                    title: "Error creating user",
+                    title: "Error creating workout",
                     statusCode: StatusCodes.Status500InternalServerError
                 );
             }
@@ -59,23 +58,23 @@ namespace API.Controllers
         {
             try
             {
-                await _userService.Delete(id);
+                await _workoutService.Delete(id);
 
                 // 204 No Content: onnistui, eikä palautettavaa ole
                 return NoContent();
             }
             catch (NotFoundException e)
             {
-                return NotFound(new { title = "user not found", detail = e.Message });
+                return NotFound(new { title = "workout not found", detail = e.Message });
             }
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<AppUserDto>> GetById(int id)
+        public async Task<ActionResult<AppUserWorkoutDto>> GetById(int id)
         {
-            var user = await _userService.GetById(id);
-            var userDto = _mapper.Map<AppUserDto>(user);
-            return Ok(userDto);
+            var workout = await _workoutService.GetById(id);
+            var workoutDto = _mapper.Map<AppUserWorkoutDto>(workout);
+            return Ok(workoutDto);
         }
     }
 }
