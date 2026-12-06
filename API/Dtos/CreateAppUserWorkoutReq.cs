@@ -14,5 +14,8 @@ namespace API.Dtos
         [MinLength(2, ErrorMessage = "Kuvauksen pitää olla vähintään 2 merkkiä")]
         [MaxLength(200, ErrorMessage = "Kuvaus saa olla enintään 200 merkkiä")]
         public required string Description { get; set; }
+        
+        [Required(ErrorMessage = "Käyttäjän ID on pakollinen")]
+        public required int AppUserId { get; set; }
     }
 }
