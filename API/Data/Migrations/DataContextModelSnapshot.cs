@@ -75,7 +75,7 @@ namespace API.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("AppUserWorkoutId")
+                    b.Property<int>("AppUserWorkoutId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("ExerciseId")
@@ -85,9 +85,6 @@ namespace API.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Sets")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("UserWorkoutId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -136,7 +133,9 @@ namespace API.Data.Migrations
                 {
                     b.HasOne("API.Models.AppUserWorkout", "AppUserWorkout")
                         .WithMany()
-                        .HasForeignKey("AppUserWorkoutId");
+                        .HasForeignKey("AppUserWorkoutId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("API.Models.Exercise", "Exercise")
                         .WithMany()
