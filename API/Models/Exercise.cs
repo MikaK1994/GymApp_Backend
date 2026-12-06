@@ -15,5 +15,7 @@ namespace API.Models
 
         public required string MuscleGroup { get; set; }
 
+        public ICollection<AppUserWorkoutSet> WorkoutSets { get; set; } = new List<AppUserWorkoutSet>();
+
     }
 }

@@ -33,11 +33,10 @@ namespace API.Controllers
                 var workoutDto = _mapper.Map<AppUserWorkoutDto>(workout);
                 return Ok(workoutDto);
             }
-            // toistaiseksi missään ei vielä heitetä tätä omaa poikkeusta
-            // otetaan se käyttöön hetken päästä, kun tarkistetaan käyttäjänimen yksilöllisyys
-            catch (WorkoutCreationException e)
+
+            catch (BusinessRuleException e)
             {
-                // 409 Conflict: pyyntö oli kelvollinen, mutta käyttäjänimi on jo varattu
+                // 409 Conflict: pyyntö oli kelvollinen, mutta nimi on jo varattu
                 return Conflict(new { title = "Error creating workout", detail = e.Message });
             }
 
@@ -66,6 +65,12 @@ namespace API.Controllers
             catch (NotFoundException e)
             {
                 return NotFound(new { title = "workout not found", detail = e.Message });
+            }
+            catch (BusinessRuleException e)
+            {
+                // 409 Conflict: pyyntö oli kelvollinen, mutta se on ristiriidassa
+                // resurssin nykytilan kanssa
+                return Conflict(new { title = "cannot delete workout", detail = e.Message });
             }
         }
 

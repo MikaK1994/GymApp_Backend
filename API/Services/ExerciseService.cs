@@ -34,11 +34,7 @@ namespace API.Services
 
         public async Task<Exercise> Create(CreateExerciseReq requestData)
         {
-            var existingExercise = await GetByExerciseName(requestData.Exercisename);
-            if (existingExercise != null)
-            {
-                throw new ExerciseCreationException("Exercise name must be unique.");
-            }
+            await EnsureExerciseNameIsFree(requestData.Exercisename);
 
             var exercise = new Exercise { ExerciseName = requestData.Exercisename, MuscleGroup = requestData.Musclegroup };
 
@@ -51,6 +47,8 @@ namespace API.Services
         public async Task<Exercise> Update(int id, CreateExerciseReq requestData)
         {
             var exercise = await GetById(id);
+
+            await EnsureExerciseNameIsFree(requestData.Exercisename, id);
 
             exercise.ExerciseName = requestData.Exercisename;
             exercise.MuscleGroup = requestData.Musclegroup;
@@ -66,6 +64,13 @@ namespace API.Services
         {
             var exercise = await GetById(id);
 
+            var hasWorkoutSets = await _repository.AppUserWorkoutSets.AnyAsync(s => s.ExerciseId == id);
+
+            if (hasWorkoutSets)
+            {
+                throw new BusinessRuleException("Cannot delete exercise while it has workout sets.");
+            }
+
             _repository.Exercises.Remove(exercise);
             await _repository.SaveChangesAsync();
         }
@@ -79,6 +84,17 @@ namespace API.Services
 
             var exercise = await _repository.Exercises.FirstOrDefaultAsync(e => e.ExerciseName.ToLower() == exercisename.ToLower());
             return exercise;
+        }
+
+        private async Task EnsureExerciseNameIsFree(string name, int? exceptId = null)
+        {
+            var taken = await _repository.Exercises
+            .AnyAsync(e => e.ExerciseName == name && e.Id != exceptId);
+
+            if (taken)
+            {
+                throw new BusinessRuleException($"Exercise {name} already exists");
+            }
         }
     }
 }

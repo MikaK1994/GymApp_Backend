@@ -33,9 +33,8 @@ namespace API.Controllers
                 var userDto = _mapper.Map<AppUserDto>(user);
                 return Ok(userDto);
             }
-            // toistaiseksi missään ei vielä heitetä tätä omaa poikkeusta
-            // otetaan se käyttöön hetken päästä, kun tarkistetaan käyttäjänimen yksilöllisyys
-            catch (UserRegistrationException e)
+
+            catch (BusinessRuleException e)
             {
                 // 409 Conflict: pyyntö oli kelvollinen, mutta käyttäjänimi on jo varattu
                 return Conflict(new { title = "Error creating user", detail = e.Message });
