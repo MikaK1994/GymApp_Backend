@@ -13,7 +13,7 @@ namespace API.Models
 
         public required int Reps { get; set; }
 
-        public required int UserWorkoutId { get; set; }
+        public required int AppUserWorkoutId { get; set; }
 
         public required int ExerciseId { get; set; }
 
