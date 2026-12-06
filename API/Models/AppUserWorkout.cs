@@ -23,5 +23,7 @@ namespace API.Models
         // Sitä EI ole tietokannassa sarakkeena — se on olemassa
         // vain koodissa, jotta pääset käyttäjään käsiksi nimikkeen kautta.
         public AppUser? AppUser { get; set; }
+
+        public ICollection<AppUserWorkoutSet> WorkoutSets { get; set; } = new List<AppUserWorkoutSet>();
     }
 }

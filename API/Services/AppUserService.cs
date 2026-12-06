@@ -34,6 +34,8 @@ namespace API.Services
 
         public async Task<AppUser> Create(CreateAppUserReq requestData)
         {
+            await EnsureUsernameIsFree(requestData.Username);
+
             var existingUser = await GetByUserName(requestData.Username);
             if (existingUser != null)
             {
@@ -57,6 +59,8 @@ namespace API.Services
         {
             var appUser = await GetById(id);
 
+            await EnsureUsernameIsFree(requestData.Username);
+
             appUser.Username = requestData.Username;
             appUser.Email = requestData.Email;
 
@@ -71,11 +75,18 @@ namespace API.Services
         {
             var appUser = await GetById(id);
 
+            var hasWorkouts = await _repository.AppUserWorkouts.AnyAsync(u => u.AppUserId == id);
+
+            if (hasWorkouts)
+            {
+                throw new BusinessRuleException("Cannot delete user while they have workouts.");
+            }
+
             _repository.Users.Remove(appUser);
             await _repository.SaveChangesAsync();
         }
         public async Task<AppUser?> GetByUserName(string username)
-            {
+        {
             // FirstOrDefaultAsync palauttaa null, jos hakuehdolla ei löydy yhtään riviä tietokannasta
             // muuten sen rivin tiedot, joka niillä löytyy
             // FirstAsync puolestaan heittää poikkeuksen, jos hakuehdolla ei löydy osumia tietokannasta
@@ -84,6 +95,17 @@ namespace API.Services
 
             var user = await _repository.Users.FirstOrDefaultAsync(u => u.Username.ToLower() == username.ToLower());
             return user;
+        }
+
+        private async Task EnsureUsernameIsFree(string username)
+        {
+            var taken = await _repository.Users
+            .AnyAsync(u => u.Username == username);
+
+            if (taken)
+                {
+                    throw new BusinessRuleException($"Username {username} already exists");
+                }
         }
     }
 }

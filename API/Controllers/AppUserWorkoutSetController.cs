@@ -33,8 +33,7 @@ namespace API.Controllers
                 var workoutSetDto = _mapper.Map<AppUserWorkoutSetDto>(workoutSet);
                 return Ok(workoutSetDto);
             }
-            // toistaiseksi missään ei vielä heitetä tätä omaa poikkeusta
-            // otetaan se käyttöön hetken päästä, kun tarkistetaan käyttäjänimen yksilöllisyys
+
             catch (WorkoutSetCreationException e)
             {
                 // 409 Conflict: pyyntö oli kelvollinen, mutta käyttäjänimi on jo varattu

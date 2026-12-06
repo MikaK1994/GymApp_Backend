@@ -33,9 +33,8 @@ namespace API.Controllers
                 var exerciseDto = _mapper.Map<ExerciseDto>(exercise);
                 return Ok(exerciseDto);
             }
-            // toistaiseksi missään ei vielä heitetä tätä omaa poikkeusta
-            // otetaan se käyttöön hetken päästä, kun tarkistetaan harjoituksen nimen yksilöllisyys
-            catch (ExerciseCreationException e)
+
+            catch (BusinessRuleException e)
             {
                 // 409 Conflict: pyyntö oli kelvollinen, mutta harjoituksen nimi on jo varattu
                 return Conflict(new { title = "Error creating exercise", detail = e.Message });
