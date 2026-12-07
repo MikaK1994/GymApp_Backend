@@ -11,5 +11,6 @@ namespace API.Interfaces
         Task<AppUser> Update(int id, CreateAppUserReq requestData);
         Task Delete(int id);
         Task<AppUser?> GetByUserName(string username);
+        Task<LoginRes> Login(LoginReq requestData);
     }
 }
