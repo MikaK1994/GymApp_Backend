@@ -52,6 +52,23 @@ namespace API.Controllers
             }
         }
 
+        [HttpPost("login")]
+        public async Task<ActionResult<LoginRes>> Login(LoginReq requestData)
+        {
+            try
+            {
+                var token = await _userService.Login(requestData);
+
+                return token;
+            }
+            catch (NotFoundException e)
+            {
+                // Sama vastaus sekä tuntemattomalle käyttäjälle että väärälle salasanalle,
+                // jotta vastauksesta ei voi päätellä, mitkä käyttäjänimet ovat olemassa
+                return NotFound(new { title = "user not found", detail = e.Message });
+            }
+        }
+
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {

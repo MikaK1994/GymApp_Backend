@@ -5,13 +5,39 @@ using API.Interfaces;
 using API.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace API.Services
 {
     // DataContext injektoidaan konstruktorissa.
     // Se toimii repositoriona, joten erillistä repository-luokkaa ei tarvita.
-    public class AppUserService(DataContext _repository, IPasswordHasher<AppUser> passwordHasher) : IAppUserService
+    public class AppUserService(DataContext _repository, IPasswordHasher<AppUser> passwordHasher, ITokenTool _tokentool) : IAppUserService
     {
+        public async Task<LoginRes> Login(LoginReq requestData)
+        {
+            var user = await GetByUserName(requestData.Username);
+            if (user == null)
+            {
+                throw new NotFoundException("user not found");
+            }
+
+            // VerifyHashedPassword lukee tallennetusta hashista saltin ja asetukset,
+            // laskee samoilla asetuksilla hashin annetusta salasanasta ja vertaa niitä.
+            // Vertailu on sisäisesti vakioaikainen, joten ajastushyökkäys ei onnistu.
+            var verifyResult = passwordHasher.VerifyHashedPassword(user, user.HashedPassword, requestData.Password);
+
+            if (verifyResult == PasswordVerificationResult.Failed)
+            {
+                throw new NotFoundException("user not found");
+            }
+
+            var token = _tokentool.CreateToken(user);
+            return new LoginRes { Token = token };
+        }
+
         public async Task<IEnumerable<AppUser>> GetAll()
         {
             // EF Core luo tästä kyselyn: SELECT * FROM Users
