@@ -12,5 +12,6 @@ namespace API.Interfaces
         Task Delete(int id);
         Task<AppUser?> GetByUserName(string username);
         Task<LoginRes> Login(LoginReq requestData);
+        Task<AppUser> SetRole(int userId, string role);
     }
 }

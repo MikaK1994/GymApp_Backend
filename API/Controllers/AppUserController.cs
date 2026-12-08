@@ -2,6 +2,7 @@ using API.CustomExceptions;
 using API.Dtos;
 using API.Interfaces;
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -13,6 +14,7 @@ namespace API.Controllers
     public class AppUsersController(IAppUserService _userService, IMapper _mapper) : ControllerBase
     {
         [HttpGet]
+        [Authorize(Policy = "RequireAdminRole")]
         public async Task<ActionResult<IEnumerable<AppUserDto>>> GetAll()
         {
             var users = await _userService.GetAll();
@@ -70,6 +72,7 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "RequireAdminRole")]
         public async Task<ActionResult> Delete(int id)
         {
             try
@@ -86,11 +89,30 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = "RequireAdminRole")]
         public async Task<ActionResult<AppUserDto>> GetById(int id)
         {
             var user = await _userService.GetById(id);
             var userDto = _mapper.Map<AppUserDto>(user);
             return Ok(userDto);
+        }
+
+        
+        // PUT api/users/5/role
+        [HttpPut("{id}/role")]
+        [Authorize(Policy = "RequireAdminRole")]
+        public async Task<ActionResult<AppUserDto>> SetRole(int id, SetRoleReq req)
+        {
+            try
+            {
+                var user = await _userService.SetRole(id, req.Role);
+
+                return Ok(_mapper.Map<AppUserDto>(user));
+            }
+            catch (NotFoundException e)
+            {
+                return NotFound(new { title = "user not found", detail = e.Message });
+            }
         }
     }
 }

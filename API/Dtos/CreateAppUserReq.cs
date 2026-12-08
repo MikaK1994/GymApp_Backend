@@ -18,7 +18,5 @@ namespace API.Dtos
         [Required(ErrorMessage = "Salasana on pakollinen")]
         [MinLength(6, ErrorMessage = "Salasanan pitää olla vähintään 6 merkkiä")]
         public required string Password { get; set; }
-
-        public required string Role { get; set; }
     }
 }

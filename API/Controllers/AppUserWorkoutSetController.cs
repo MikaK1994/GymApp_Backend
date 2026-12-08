@@ -2,6 +2,7 @@ using API.CustomExceptions;
 using API.Dtos;
 using API.Interfaces;
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -13,6 +14,7 @@ namespace API.Controllers
     public class AppUserWorkoutSetController(IAppUserWorkoutSetService _workoutSetService, IMapper _mapper) : ControllerBase
     {
         [HttpGet]
+        [Authorize(Policy = "RequireAdminRole")]
         public async Task<ActionResult<IEnumerable<AppUserWorkoutSetDto>>> GetAll()
         {
             var workouts = await _workoutSetService.GetAll();
