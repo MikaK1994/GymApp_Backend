@@ -2,6 +2,7 @@ using API.CustomExceptions;
 using API.Dtos;
 using API.Interfaces;
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -25,6 +26,7 @@ namespace API.Controllers
         }
 
         [HttpPost("create")]
+        [Authorize(Policy = "RequireAdminRole")]
         public async Task<ActionResult<ExerciseDto>> Create(CreateExerciseReq requestData)
         {
             try
@@ -53,6 +55,7 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "RequireAdminRole")]
         public async Task<ActionResult> Delete(int id)
         {
             try
