@@ -64,22 +64,10 @@ builder.Services.AddAuthorization(option =>
 });
 builder.Services.AddDbContext<DataContext>(opt =>
 {
-    opt.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
 var app = builder.Build();
-
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<DataContext>();
-
-    var users = db.Users.ToList();
-
-    foreach (var user in users)
-    {
-        Console.WriteLine($"{user.Id} - {user.Username} - {user.Role}");
-    }
-}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

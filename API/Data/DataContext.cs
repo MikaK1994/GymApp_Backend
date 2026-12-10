@@ -15,4 +15,19 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
 
     public DbSet<AppUserWorkoutSet> AppUserWorkoutSets { get; set; }
 
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Ignore jättää modelin pois tietokannasta (ja migraatioista).
+        // Pelkkä DbSetin poistaminen ei riitä, koska EF löytää modelin myös
+        // muiden modelien navigaatiopropertyjen kautta.
+        //
+        // Esimerkki: poista kommentti alta, niin LogEntries-taulu ei tule
+        // seuraavaan migraatioon (dotnet ef migrations add ...)
+        
+        //modelBuilder.Ignore<Exercise>();
+        //modelBuilder.Ignore<AppUserWorkout>();
+        //modelBuilder.Ignore<AppUserWorkoutSet>(); 
+    }
 }
