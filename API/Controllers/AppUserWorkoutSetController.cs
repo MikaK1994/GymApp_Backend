@@ -14,7 +14,7 @@ namespace API.Controllers
     public class AppUserWorkoutSetController(IAppUserWorkoutSetService _workoutSetService, IMapper _mapper) : ControllerBase
     {
         [HttpGet]
-        [Authorize(Policy = "RequireAdminRole")]
+        [Authorize(Policy = "RequireStaffRole")]
         public async Task<ActionResult<IEnumerable<AppUserWorkoutSetDto>>> GetAll()
         {
             var workouts = await _workoutSetService.GetAll();
@@ -27,6 +27,7 @@ namespace API.Controllers
         }
 
         [HttpPost("create")]
+        [Authorize(Policy = "RequireUserRole")]
         public async Task<ActionResult<AppUserWorkoutSetDto>> Create(CreateAppUserWorkoutSetReq requestData)
         {
             try
@@ -54,7 +55,24 @@ namespace API.Controllers
             }
         }
 
+        [HttpPut("{id}")]
+        [Authorize(Policy = "RequireUserRole")]
+        public async Task<ActionResult<AppUserWorkoutSetDto>> Update(int id, CreateAppUserWorkoutSetReq requestData)
+        {
+            try
+            {
+                var workoutSet = await _workoutSetService.Update(id, requestData);
+                var workoutSetDto = _mapper.Map<AppUserWorkoutSetDto>(workoutSet);
+                return Ok(workoutSetDto);
+            }
+            catch (NotFoundException e)
+            {
+                return NotFound(new { title = "workout set not found", detail = e.Message });
+            }
+        }
+
         [HttpDelete("{id}")]
+        [Authorize(Policy = "RequireUserRole")]
         public async Task<ActionResult> Delete(int id)
         {
             try
@@ -71,6 +89,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = "RequireStaffRole")]
         public async Task<ActionResult<AppUserWorkoutSetDto>> GetById(int id)
         {
             var workoutSet = await _workoutSetService.GetById(id);

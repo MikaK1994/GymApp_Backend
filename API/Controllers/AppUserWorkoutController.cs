@@ -14,7 +14,7 @@ namespace API.Controllers
     public class AppUserWorkoutController(IAppUserWorkoutService _workoutService, IMapper _mapper) : ControllerBase
     {
         [HttpGet]
-        [Authorize(Policy = "RequireAdminRole")]
+        [Authorize(Policy = "RequireStaffRole")]
         public async Task<ActionResult<IEnumerable<AppUserWorkoutDto>>> GetAll()
         {
             var workouts = await _workoutService.GetAll();
@@ -27,6 +27,7 @@ namespace API.Controllers
         }
 
         [HttpPost("create")]
+        [Authorize(Policy = "RequireUserRole")]
         public async Task<ActionResult<AppUserWorkoutDto>> Create(CreateAppUserWorkoutReq requestData)
         {
             try
@@ -55,6 +56,7 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "RequireUserRole")]
         public async Task<ActionResult> Delete(int id)
         {
             try
@@ -76,8 +78,30 @@ namespace API.Controllers
             }
         }
 
+        [HttpPut("{id}")]
+        [Authorize(Policy = "RequireUserRole")]
+        public async Task<ActionResult<AppUserWorkoutDto>> Update(int id, CreateAppUserWorkoutReq requestData)
+        {
+            try
+            {
+                var workout = await _workoutService.Update(id, requestData);
+                var workoutDto = _mapper.Map<AppUserWorkoutDto>(workout);
+                return Ok(workoutDto);
+            }
+            catch (NotFoundException e)
+            {
+                return NotFound(new { title = "workout not found", detail = e.Message });
+            }
+            catch (BusinessRuleException e)
+            {
+                // 409 Conflict: pyyntö oli kelvollinen, mutta se on ristiriidassa
+                // resurssin nykytilan kanssa
+                return Conflict(new { title = "cannot update workout", detail = e.Message });
+            }
+        }
+
         [HttpGet("{id}")]
-        [Authorize(Policy = "RequireAdminRole")]
+        [Authorize(Policy = "RequireStaffRole")]
         public async Task<ActionResult<AppUserWorkoutDto>> GetById(int id)
         {
             var workout = await _workoutService.GetById(id);

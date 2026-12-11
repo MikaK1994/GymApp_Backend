@@ -61,6 +61,8 @@ builder.Services.AddAutoMapper(cfg => { }, typeof(Program));
 builder.Services.AddAuthorization(option =>
 {
     option.AddPolicy("RequireAdminRole", policy => policy.RequireRole("admin"));
+    option.AddPolicy("RequireUserRole", policy => policy.RequireRole("user", "staff", "admin"));
+    option.AddPolicy("RequireStaffRole", policy => policy.RequireRole("staff", "admin"));
 });
 builder.Services.AddDbContext<DataContext>(opt =>
 {
@@ -78,6 +80,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 
