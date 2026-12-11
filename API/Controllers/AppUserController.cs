@@ -14,7 +14,7 @@ namespace API.Controllers
     public class AppUsersController(IAppUserService _userService, IMapper _mapper) : ControllerBase
     {
         [HttpGet]
-        [Authorize(Policy = "RequireAdminRole")]
+        [Authorize(Policy = "RequireStaffRole")]
         public async Task<ActionResult<IEnumerable<AppUserDto>>> GetAll()
         {
             var users = await _userService.GetAll();
@@ -89,7 +89,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Policy = "RequireAdminRole")]
+        [Authorize(Policy = "RequireStaffRole")]
         public async Task<ActionResult<AppUserDto>> GetById(int id)
         {
             var user = await _userService.GetById(id);
@@ -97,6 +97,21 @@ namespace API.Controllers
             return Ok(userDto);
         }
 
+        [HttpPut("{id}")]
+        [Authorize(Policy = "RequireUserRole")]
+        public async Task<ActionResult<AppUserDto>> Update(int id, CreateAppUserReq requestData)
+        {
+            try
+            {
+                var user = await _userService.Update(id, requestData);
+                var userDto = _mapper.Map<AppUserDto>(user);
+                return Ok(userDto);
+            }
+            catch (NotFoundException e)
+            {
+                return NotFound(new { title = "user not found", detail = e.Message });
+            }
+        }
         
         // PUT api/users/5/role
         [HttpPut("{id}/role")]

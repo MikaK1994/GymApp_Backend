@@ -14,6 +14,7 @@ namespace API.Controllers
     public class ExerciseController(IExerciseService _exerciseService, IMapper _mapper) : ControllerBase
     {
         [HttpGet]
+        [Authorize(Policy = "RequireUserRole")]
         public async Task<ActionResult<IEnumerable<ExerciseDto>>> GetAll()
         {
             var exercises = await _exerciseService.GetAll();
@@ -26,7 +27,7 @@ namespace API.Controllers
         }
 
         [HttpPost("create")]
-        [Authorize(Policy = "RequireAdminRole")]
+        [Authorize(Policy = "RequireStaffRole")]
         public async Task<ActionResult<ExerciseDto>> Create(CreateExerciseReq requestData)
         {
             try
@@ -71,7 +72,24 @@ namespace API.Controllers
             }
         }
 
+        [HttpPut("{id}")]
+        [Authorize(Policy = "RequireStaffRole")]
+        public async Task<ActionResult<ExerciseDto>> Update(int id, CreateExerciseReq requestData)
+        {
+            try
+            {
+                var exercise = await _exerciseService.Update(id, requestData);
+                var exerciseDto = _mapper.Map<ExerciseDto>(exercise);
+                return Ok(exerciseDto);
+            }
+            catch (NotFoundException e)
+            {
+                return NotFound(new { title = "exercise not found", detail = e.Message });
+            }
+        }
+
         [HttpGet("{id}")]
+        [Authorize(Policy = "RequireUserRole")]
         public async Task<ActionResult<ExerciseDto>> GetById(int id)
         {
             var exercise = await _exerciseService.GetById(id);
